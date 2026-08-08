@@ -1,0 +1,211 @@
+/* ---- Design tokens --------------------------------------------------- */
+:root {
+  --bg-void: #05070d;
+  --panel-bg: rgba(13, 18, 32, 0.72);
+  --panel-border: rgba(94, 231, 255, 0.16);
+  --accent-cyan: #5ee7ff;
+  --accent-green: #35e58a;
+  --accent-red: #ff5468;
+  --text-primary: #eef2f9;
+  --text-muted: #7d8aa6;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+}
+
+.app-shell {
+  position: relative;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+.map {
+  height: 100%;
+  width: 100%;
+  background: var(--bg-void);
+}
+
+/* ---- Telemetry panel (glassmorphism HUD) ------------------------------ */
+
+.telemetry-panel {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: 1000;
+  width: min(320px, calc(100vw - 2.5rem));
+  padding: 1.1rem 1.25rem;
+  border-radius: 14px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.telemetry-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.85rem;
+}
+
+.telemetry-eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.telemetry-loading {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.telemetry-grid {
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.telemetry-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.telemetry-row dt {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.telemetry-row dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  text-align: right;
+}
+
+.visibility-pill {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  text-transform: capitalize;
+}
+
+.visibility-pill--daylight {
+  background: rgba(255, 205, 86, 0.15);
+  color: #ffcd56;
+}
+
+.visibility-pill--eclipsed {
+  background: rgba(94, 231, 255, 0.15);
+  color: var(--accent-cyan);
+}
+
+/* ---- Connection status dot -------------------------------------------- */
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.status-dot--live {
+  background: var(--accent-green);
+  box-shadow: 0 0 8px var(--accent-green);
+  animation: blink 2s ease-in-out infinite;
+}
+
+.status-dot--down {
+  background: var(--accent-red);
+  box-shadow: 0 0 8px var(--accent-red);
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* ---- ISS marker: pulsing radar-ping signature element ------------------ */
+
+.iss-marker {
+  position: relative;
+}
+
+.iss-marker__dot {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 10px 2px var(--accent-cyan);
+}
+
+.iss-marker__pulse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(94, 231, 255, 0.35);
+  animation: pulse-ring 2s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+/* ---- Leaflet overrides -------------------------------------------------- */
+/* Leaflet's default pane z-indexing can clash with our fixed HUD panel; this
+   keeps map tiles from ever rendering above our UI. */
+.leaflet-pane {
+  z-index: 1 !important;
+}
+
+@media (max-width: 480px) {
+  .telemetry-panel {
+    top: 0.75rem;
+    left: 0.75rem;
+    padding: 0.9rem 1rem;
+  }
+}
